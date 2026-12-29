@@ -188,7 +188,7 @@
         <li><i>4</i><span>Tienes <b>${ATTEMPTS} intentos</b>. Cada uno empieza desde cero y todo cambia de orden.</span></li>
         <li><i>5</i><span>Ojo: a veces te voy a preguntar <b>«¿Segura?»</b></span></li>
       </ul></div>
-      <span class="pill">Intentos: ${left()} de ${ATTEMPTS}</span>
+      <span class="pill">${left() === 1 ? 'Te queda 1 intento' : `Intentos disponibles: ${left()}`}</span>
       <button class="gold" id="go">Empezar</button>`, 'home');
     document.getElementById('go').onclick = () => { audio(); tap(); startMusic(); play(); };
   }
@@ -276,10 +276,40 @@
     document.getElementById('again').onclick = () => { tap(); startMusic(); play(); };
   }
 
+  // código de Bernardo: sólo se guarda su huella (SHA-256), no el código
+  const BERNARDO = 'e6ba005eb3e1de359f30aa747b560e178b9d650ad973cacf69eb60bcabff3d91', BONUS = 9;
+  const norm = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  async function checkCode(x) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('nf-bernardo|' + norm(x)));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('') === BERNARDO;
+  }
   function locked(pct) {
     show(`${gift()}
       ${pct !== undefined ? `<p class="pct">${Math.round(pct * 100)}<small>%</small></p>` : ''}
-      <div class="card"><p class="msg lock">${esc(D.locked)}</p></div>`);
+      <div class="card"><p class="msg lock">${esc(D.locked)}</p></div>
+      <button class="link" id="havecode">Tengo un código de Bernardo</button>
+      <form class="card code" id="codeform" hidden>
+        <label for="code">Código de Bernardo</label>
+        <input id="code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <p class="err" id="err" aria-live="polite"></p>
+        <button class="gold" type="submit">Usar código</button>
+      </form>`);
+    const form = document.getElementById('codeform'), inp = document.getElementById('code'), err = document.getElementById('err');
+    document.getElementById('havecode').onclick = (e) => { e.target.hidden = true; form.hidden = false; inp.focus(); };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if (!inp.value.trim()) return;
+      if (await checkCode(inp.value)) {
+        st.used = ATTEMPTS - BONUS; save(); fanfare();
+        show(`${gift('wobble')}<p class="script" style="font-size:52px">¡Bernardo cedió!</p>
+          <div class="card"><p class="msg">Tienes ${BONUS} intentos más. Esta vez sí, ¿verdad?</p></div>
+          <button class="gold" id="cont">Continuar</button>`);
+        document.getElementById('cont').onclick = () => { tap(); home(); };
+      } else {
+        wahwah(); err.textContent = 'Ese no es el código de Bernardo.';
+        form.classList.remove('no'); void form.offsetWidth; form.classList.add('no'); inp.select();
+      }
+    };
   }
 
   function won(animate, pct) {
