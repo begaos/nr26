@@ -173,7 +173,7 @@
   }
 
   // ---------- pantallas ----------
-  function show(html) { app.innerHTML = `<div class="screen">${html}</div>`; app.scrollTop = 0; }
+  function show(html, cls = '') { app.innerHTML = `<div class="screen ${cls}">${html}</div>`; app.scrollTop = 0; }
 
   function home() {
     if (st.won) return won(false);
@@ -189,7 +189,7 @@
         <li><i>5</i><span>Ojo: a veces te voy a preguntar <b>«¿Segura?»</b></span></li>
       </ul></div>
       <span class="pill">Intentos: ${left()} de ${ATTEMPTS}</span>
-      <button class="gold" id="go">Empezar</button>`);
+      <button class="gold" id="go">Empezar</button>`, 'home');
     document.getElementById('go').onclick = () => { audio(); tap(); startMusic(); play(); };
   }
 
@@ -258,7 +258,15 @@
     wahwah();
     const n = left();
     if (n <= 0) return locked(pct);
-    const m = D.lose[Math.floor(Math.random() * D.lose.length)];
+    // bolsa barajada: no se repite ningún mensaje hasta haber salido todos,
+    // y el primero de cada vuelta nunca es igual al último mostrado
+    if (!Array.isArray(st.bag) || !st.bag.length) {
+      let bag;
+      do { bag = shuffle([...D.lose.keys()]); } while (D.lose.length > 1 && bag[0] === st.lastMsg);
+      st.bag = bag;
+    }
+    const mi = st.bag.shift(); st.lastMsg = mi; save();
+    const m = D.lose[mi];
     show(`<p class="pct">${Math.round(pct * 100)}<small>%</small></p>
       <p class="left">Necesitas 80 % para abrirlo</p>
       <div class="card"><p class="msg">${esc(m)}</p></div>

@@ -49,8 +49,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @keyframes wobble{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-5deg)}82%{transform:rotate(4deg)}88%{transform:rotate(-2deg)}94%{transform:rotate(1deg)}}
 .gift.shake{animation:shake .35s linear infinite;transform-origin:50% 90%}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) translateY(-2px)}75%{transform:rotate(6deg) translateY(-2px)}}
-.hello{font-size:clamp(58px,17vw,82px)}
-.sub{margin:-4px 0 0;font-weight:600;color:var(--rose2);letter-spacing:.04em}
+.hello{font-size:clamp(46px,min(14vw,8.5vh),70px)}
+.home{gap:10px}
+.home .gift{width:min(26vw,13vh,120px)}
+.home .card{padding:16px 18px}
+.home .rules{gap:7px;font-size:15px;line-height:1.4}
+.home .rules i{width:22px;height:22px;font-size:12px}
+@media (max-height:620px){.home .gift{display:none}.home .rules{font-size:14px;gap:5px}.home .card{padding:13px 16px}}
+.sub{margin:-6px 0 0;font-size:15px;font-weight:600;color:var(--rose2);letter-spacing:.04em}
 .rules{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:16px}
 .rules li{display:flex;gap:12px;align-items:flex-start}
 .rules b{color:var(--deep)}
@@ -70,7 +76,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .opt{min-height:62px;border-radius:20px;font-weight:700;font-size:19px;background:#fff;border:2px solid var(--blush);box-shadow:0 4px 12px rgba(110,52,70,.08);transition:transform .12s,background .2s}
 .opt:active,.opt.hit{transform:scale(.96);background:var(--blush)}
 .opt.long{font-size:16px}
-.segura .q{font-family:"Great Vibes",cursive;font-weight:400;font-size:56px;color:var(--rose2)}
+.segura .q{color:var(--rose2)}
 .segura .card{border-color:var(--rose)}
 /* resultados */
 .pct{font-size:68px;font-weight:700;line-height:1;margin:0;color:var(--deep)}
