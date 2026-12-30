@@ -1,6 +1,7 @@
 /* Juego del regalo de Natalia */
 {
-  const ATTEMPTS = 17, PASS = 0.8, SEGURA = 0.25;
+  const ATTEMPTS = 17, PASS = 0.8, SEGURA = 0.22;
+  let segLeft = 0; // «¿Segura?» que quedan en este intento (2 o 3)
   const app = document.getElementById('app');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -215,7 +216,8 @@
     let offered = false;
     for (;;) {
       const a = await screenQ(gi, q.t, opts, false);
-      if (!offered && Math.random() < SEGURA) {
+      if (!offered && segLeft > 0 && Math.random() < SEGURA) {
+        segLeft--;
         offered = true;
         const s = await screenQ(gi, '¿Segura?', ['Sí', 'No'], true);
         if (s === 'No') continue;
@@ -242,6 +244,7 @@
 
   async function play() {
     const groups = shuffle(D.groups.slice());
+    segLeft = Math.random() < 0.5 ? 2 : 3;
     let ok = 0;
     for (let i = 0; i < groups.length; i++) if (await runGroup(groups[i], i)) ok++;
     const pct = ok / groups.length;
